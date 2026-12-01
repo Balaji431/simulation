@@ -1,0 +1,12 @@
+# Compiled binaries and objects
+server
+src/*.o
+
+# Runtime logs generated during live runs
+server_events.log
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
