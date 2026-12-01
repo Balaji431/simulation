@@ -1,16 +1,15 @@
-FROM python:3.12-slim
+FROM frolvlad/alpine-gcc AS builder
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends gcc libc6-dev make \
-    && rm -rf /var/lib/apt/lists/*
-
-WORKDIR /app
-
+WORKDIR /build
 COPY Makefile ./
 COPY src ./src
-COPY client_simulator.py dashboard.py web_dashboard.py test_dashboard_integration.py test_stress_concurrency.py README.md INSTRUCTIONS.md ./
+RUN gcc -Wall -Wextra -pthread -O2 -g -Isrc -static src/server.c -o server -pthread
 
-RUN make clean && make
+FROM python:3.12-alpine
+
+WORKDIR /app
+COPY --from=builder /build/server ./server
+COPY client_simulator.py dashboard.py web_dashboard.py test_dashboard_integration.py test_stress_concurrency.py README.md INSTRUCTIONS.md ./
 
 EXPOSE 9000 9001
 
