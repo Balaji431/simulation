@@ -483,6 +483,23 @@ def make_handler(ctrl: ServerController):
             self.end_headers()
             self.wfile.write(body)
 
+        def do_HEAD(self) -> None:
+            parsed = urllib.parse.urlparse(self.path)
+            if parsed.path in ("/", "/index.html"):
+                body = HTML_PAGE.encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                return
+            if parsed.path == "/api/state":
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                return
+            self.send_response(404)
+            self.end_headers()
+
         def do_GET(self) -> None:
             parsed = urllib.parse.urlparse(self.path)
             if parsed.path in ("/", "/index.html"):
@@ -544,9 +561,10 @@ def make_handler(ctrl: ServerController):
 
 
 def main() -> None:
+    default_web_port = int(os.environ.get("PORT", "9001"))
     parser = argparse.ArgumentParser(description="Browser Monitoring Dashboard for Multithreaded C Server")
     parser.add_argument("-p", "--port", type=int, default=9000, help="C server TCP/HTTP port (default: 9000)")
-    parser.add_argument("-w", "--web-port", type=int, default=9001, help="Dashboard HTTP port (default: 9001)")
+    parser.add_argument("-w", "--web-port", type=int, default=default_web_port, help="Dashboard HTTP port (default: $PORT or 9001)")
     parser.add_argument("-t", "--threads", type=int, default=8, help="C server worker thread count (default: 8)")
     parser.add_argument("--auto-start", action="store_true", help="Automatically start C server on launch")
     args = parser.parse_args()

@@ -13,4 +13,4 @@ COPY client_simulator.py dashboard.py web_dashboard.py test_dashboard_integratio
 
 EXPOSE 9000 9001
 
-CMD ["python3", "web_dashboard.py", "--port", "9000", "--web-port", "9001", "--auto-start"]
+CMD ["python3", "web_dashboard.py", "--port", "9000", "--auto-start"]
